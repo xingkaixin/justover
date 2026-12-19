@@ -1,4 +1,12 @@
-import { distancePastLine, carLength, laneWidth, type Start, type Pose } from './game'
+import {
+  edgeDistance,
+  type Failure,
+  distancePastLine,
+  carLength,
+  laneWidth,
+  type Start,
+  type Pose,
+} from './game'
 
 const canvas = document.querySelector('canvas')!
 const desk = document.querySelector<HTMLElement>('#desk')!
@@ -35,12 +43,44 @@ function finishLine(lane: number) {
   ctx.restore()
 }
 
-type Scene = { aiming: boolean; launched: boolean; out: boolean; reducedMotion: boolean; lift: number }
+function tableEdge(y: number, width: number, lane: number) {
+  if (y <= 0) return
+  ctx.save()
+  const floor = ctx.createLinearGradient(0, y - 160, 0, y)
+  floor.addColorStop(0, '#384759')
+  floor.addColorStop(1, '#172134')
+  ctx.fillStyle = floor
+  ctx.fillRect(0, 0, width, y)
+  ctx.fillStyle = '#9b5a2f'
+  ctx.fillRect(0, y, width, 3)
+  ctx.fillStyle = '#ffe4af'
+  ctx.fillRect(0, y + 3, width, 2)
+  const stripe = Math.max(6, lane * 0.025)
+  ctx.translate((width - lane) / 2, y)
+  ctx.beginPath()
+  ctx.rect(0, 0, lane, stripe)
+  ctx.clip()
+  ctx.fillStyle = '#ffbe34'
+  ctx.fillRect(0, 0, lane, stripe)
+  ctx.fillStyle = '#263246'
+  ctx.transform(1, 0, -0.7, 1, 0, 0)
+  for (let x = 0; x < lane + stripe; x += stripe * 2) ctx.fillRect(x, 0, stripe, stripe)
+  ctx.restore()
+}
+
+type Scene = {
+  aiming: boolean
+  launched: boolean
+  failure: Failure
+  fall: number
+  reducedMotion: boolean
+  lift: number
+}
 
 export function render(
   pose: Pose,
   origin: Start,
-  { aiming, launched, out, reducedMotion, lift }: Scene,
+  { aiming, launched, failure, fall, reducedMotion, lift }: Scene,
 ) {
   const { width, height, scale, start: baseline, lane } = layout()
   const start = baseline - origin.y * scale
@@ -52,6 +92,7 @@ export function render(
   const scroll = tail - start + travel * scale * factor
   const ground = start + scroll
   const goal = (origin.y - origin.target) * scale
+  desk.style.setProperty('--finish-edge', start + goal - edgeDistance * scale + 'px')
   desk.style.transformOrigin = '50% ' + start + 'px'
   desk.style.transform = 'translateY(' + scroll + 'px) scale(' + factor + ')'
   ctx.clearRect(0, 0, width, height)
@@ -69,7 +110,7 @@ export function render(
   const step = 1.85 * dash
   for (const side of [-1, 1]) {
     const x = (lane / 2) * side
-    ctx.fillStyle = out && side === Math.sign(pose.x) ? '#d62d1f' : '#fffbed'
+    ctx.fillStyle = failure === 'side' && side === Math.sign(pose.x) ? '#d62d1f' : '#fffbed'
     for (
       let y = -Math.ceil(ground / (factor * step)) * step;
       y < (height - ground) / factor;
@@ -97,6 +138,9 @@ export function render(
   finishLine(lane)
   ctx.restore()
 
+  const edgeY = ground + (goal - edgeDistance * scale) * factor
+  tableEdge(edgeY, width, lane * factor)
+
   if (opacity > 0) {
     ctx.save()
     ctx.globalAlpha = opacity
@@ -120,6 +164,11 @@ export function render(
   ctx.translate(pose.x * scale, (origin.y - pose.y) * scale)
   ctx.scale(1 + lift * 0.09, 1 + lift * 0.09)
   ctx.rotate(pose.angle)
+  if (fall > 0) {
+    ctx.translate(0, -carHeight * (0.95 * fall + 0.35 * fall ** 2))
+    ctx.scale(1 - 0.4 * fall, Math.cos((fall * Math.PI) / 2))
+    ctx.globalAlpha = 1 - fall ** 3
+  }
   if (aiming) {
     ctx.strokeStyle = '#22334cbc'
     ctx.lineWidth = 3

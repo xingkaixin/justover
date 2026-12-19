@@ -1,4 +1,7 @@
-export const maxWinds = 3
+const frontAxle = 305
+const halfTrack = 103
+export const edgeDistance = frontAxle + 120
+export type Failure = 'side' | 'drop' | null
 export const maxPull = 430
 export const laneWidth = 840
 export const carLength = 390
@@ -38,14 +41,17 @@ export function distancePastLine(car: Pose, target: number) {
   return car.y - Math.max(0, corner) - target
 }
 
-function offTrack(car: Pose) {
+function failureAt(car: Pose, target: number): Failure {
   const side = Math.sin(car.angle)
-  const front = car.x + 305 * side
+  const front = car.x + frontAxle * side
   const back = car.x + 85 * side
-  return Math.max(Math.abs(front), Math.abs(back)) + 103 * Math.cos(car.angle) > laneWidth / 2
+  const forward = Math.cos(car.angle)
+  if (Math.max(Math.abs(front), Math.abs(back)) + halfTrack * forward > laneWidth / 2) return 'side'
+  const leadingWheel = car.y + frontAxle * forward + halfTrack * Math.abs(side)
+  return leadingWheel > target + edgeDistance ? 'drop' : null
 }
 
-export function launch(release: Pose, pull: number, stored: number) {
+export function launch(release: Pose, pull: number, stored: number, target: number) {
   const friction = 1 + variation(0.004)
   const travel = (pull + stored + windSpring(pull)) / friction
   const curvature = variation(0.000024)
@@ -63,9 +69,11 @@ export function launch(release: Pose, pull: number, stored: number) {
 
   // Check the path in millimetres so a skipped frame cannot skip a sideline crossing.
   let exit = Infinity
+  let failure: Failure = null
   for (let mm = 1; mm <= Math.ceil(travel); mm++) {
     const distance = Math.min(mm, travel)
-    if (offTrack(at(distance))) {
+    failure = failureAt(at(distance), target)
+    if (failure) {
       exit = distance
       break
     }
@@ -80,13 +88,16 @@ export function launch(release: Pose, pull: number, stored: number) {
     const fraction = t < drive ? (peak * t * t) / (2 * drive) : 1 - (peak * (1 - drive) * coast ** 3) / 3
     const velocity = t < drive ? t / drive : coast ** 2
     const distance = travel * fraction
+    if (failure === 'drop' && distance >= exit) {
+      return { car: at(exit), speed: 0, failure, done: true }
+    }
     // Brake over the next 120 mm to leave the offending wheel visibly outside the lane.
     const braking = Math.max(0, Math.min(1, (distance - exit) / 240))
     const done = t === 1 || braking === 1
     return {
       car: at(Math.min(distance, exit) + 120 * braking * (2 - braking)),
       speed: done ? 0 : (velocity * duration * (1 - braking)) / 3000,
-      out: distance >= exit,
+      failure: distance >= exit ? failure : null,
       done,
     }
   }

@@ -31,7 +31,7 @@
         <div class="clip coral"></div>
         <div class="clip green"></div>
       </div>
-      <canvas aria-label="回力车赛道，向下拉车，松手发射"></canvas>
+      <canvas aria-label="回力车赛道，向下拉车，松手后选择锁住或发车"></canvas>
       <header>
         <div class="best" aria-label="最佳成绩">
           <svg
@@ -84,6 +84,10 @@
         </svg>
         <span></span>
       </div>
+      <div id="actions" hidden>
+        <button id="lock">锁住放回</button>
+        <button id="launch">发车</button>
+      </div>
       <div class="hint">
         <svg
           viewBox="0 0 30 52"
@@ -95,7 +99,7 @@
         >
           <path d="M15 3V7M15 16V22M15 31V48L4 37M15 48L26 37" />
         </svg>
-        <span id="instruction">拉到底，松手锁住</span>
+        <span id="instruction">向下拉，松手选择</span>
       </div>
       <section id="result" hidden>
         <div id="score"><span id="status"></span> <b id="distance"></b><span id="unit"> mm</span></div>
@@ -104,11 +108,16 @@
     </main>
     <dialog aria-labelledby="rules">
       <h2 id="rules">怎么玩？</h2>
-      <p><strong>拉到底再松手</strong>，锁住一圈发条。小车会回到起点，每圈约能跑 1 米。</p>
-      <p>看目标距离决定拉几圈。<strong>没拉到底就松手</strong>，小车立即出发。锁住后也可以轻点小车直接发车。第三拉松手一定发车。</p>
-      <p>左右拖动车尾可以瞄准。发条、摩擦和每次放车都有一点偏差。</p>
-      <p>停车时，<strong>车尾要完全越过红线</strong>，越近越好。压线或车轮冲出虚线都算失败。</p>
-      <p class="keys">按住空格后拉，用 ← → 瞄准。Esc 取消本次后拉。</p>
+      <p>向下拉车，左右调整方向。松手后可以继续拖动微调。</p>
+      <p>
+        <strong>锁住放回</strong>会保留这次蓄力，可以继续拉。每拉满一次约能跑 1
+        米。选<strong>发车</strong>就释放全部动力。
+      </p>
+      <p>
+        车尾完全越过红线才算成功，越近越好。直行时最多能越线 12
+        厘米。前轮越过桌沿或车轮冲出侧边虚线，本局无成绩。
+      </p>
+      <p class="keys">按住空格后拉，← → 瞄准。松开后按 L 锁住，Enter 发车，Esc 取消本次后拉。</p>
       <form method="dialog"><button>知道了</button></form>
     </dialog>
     <script type="module" src="/src/main.ts"></script>

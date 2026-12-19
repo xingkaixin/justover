@@ -280,17 +280,43 @@ dialog::backdrop { background:#39220b63 }
   pointer-events:none;
 }
 #wind:not([hidden]) { display:flex; gap:6px; align-items:center }
-#wind.ready { color:#07594c; background:#fffbe8; padding:6px 14px; border-radius:24px }
-#wind svg[hidden] { display:none }
+#actions {
+  position:absolute;
+  top:36%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  white-space:nowrap;
+}
+#actions:not([hidden]) { display:flex; gap:12px }
+#lock[hidden] { display:none }
+#launch {
+  background:#22334c;
+  color:white;
+  box-shadow:0 3px 0 #0d1829, 0 5px 8px #5127004d;
+  min-width:100px;
+}
+#wind:not([hidden]):has(+ #actions:not([hidden])) { margin-left:-54px }
+#wind:not([hidden]) + #actions { margin-left:54px }
+#score {
+  display:inline-block;
+  background:var(--ivory);
+  padding:4px 19px 7px;
+  border-radius:16px;
+  box-shadow:0 3px 8px #2d1b0f30;
+}
+@media (max-width:600px), (max-height:540px) {
+  #actions button { padding:0 15px; min-height:40px; font-size:15px }
+  #launch { min-width:80px }
+  #score { padding:2px 12px 5px }
+}
 @media (max-width:600px) {
   .hint { font-size: min(4vw, 16px) }
 }
 
-.finish-pencil { left:auto; right:18%; top:-57%; transform:rotate(-28deg); filter:hue-rotate(175deg) drop-shadow(.22em .32em .17em #70300475) }
-.finish-clip { top:-36%; left:20%; color:#ec4331; transform:rotate(35deg) }
-.finish-clip-small { top:-45%; left:16%; color:#ebac00; transform:rotate(-57deg) }
+.finish-pencil { left:auto; right:19%; width:min(2.15em, 2.5dvh); top:calc(var(--finish-edge) + 5dvh); transform:rotate(-24deg); filter:hue-rotate(175deg) drop-shadow(.22em .32em .17em #70300475) }
+.finish-clip { top:calc(var(--finish-edge) + 13dvh); left:20%; color:#ec4331; transform:rotate(35deg) }
+.finish-clip-small { top:calc(var(--finish-edge) + 5dvh); left:16%; color:#ebac00; transform:rotate(-57deg) }
 @media (max-aspect-ratio: 1/1) {
-  .finish-pencil { right:9%; transform:rotate(-12deg) }
-  .finish-clip { left:13% }
-  .finish-clip-small { left:10% }
+  .finish-pencil { display:none }
+  .finish-clip, .finish-clip-small { display:none }
 }
