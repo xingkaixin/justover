@@ -1,24 +1,38 @@
-export const target = 1000
+export const maxWinds = 3
 export const maxPull = 430
 export const laneWidth = 840
 export const carLength = 390
 
 export type Pose = { x: number; y: number; angle: number }
+export type Start = Pose & { target: number }
 
 function variation(limit: number) {
   return (Math.random() * 2 - 1) * limit
 }
 
-export function newStart(): Pose {
-  return { x: variation(120), y: variation(90), angle: variation(0.14) }
+export function newStart(): Start {
+  return { x: variation(105), y: variation(60), angle: variation(0.085), target: 2100 + variation(540) }
+}
+
+export function replaceCar(start: Start, angle: number): Start {
+  return {
+    ...start,
+    x: start.x + variation(15),
+    y: start.y + variation(12),
+    angle: angle + variation(0.015),
+  }
+}
+
+export function windSpring(pull: number) {
+  return 1000 * (pull / maxPull) * (1 + variation(0.006))
 }
 
 export function windUp(start: Pose, pull: number, steer: number): Pose {
-  const angle = Math.max(-0.4, Math.min(0.4, start.angle + steer))
+  const angle = Math.max(-0.3, Math.min(0.3, start.angle + steer))
   return { x: start.x - pull * Math.sin(angle), y: start.y - pull * Math.cos(angle), angle }
 }
 
-export function distancePastLine(car: Pose) {
+export function distancePastLine(car: Pose, target: number) {
   // The rounded bumper corners sit 4 mm ahead of the middle of the tail.
   const corner = 63 * Math.abs(Math.sin(car.angle)) - 4 * Math.cos(car.angle)
   return car.y - Math.max(0, corner) - target
@@ -31,12 +45,10 @@ function offTrack(car: Pose) {
   return Math.max(Math.abs(front), Math.abs(back)) + 103 * Math.cos(car.angle) > laneWidth / 2
 }
 
-export function launch(release: Pose, pull: number) {
-  const p = pull / maxPull
-  const spring = 1 + variation(0.006)
-  const friction = 1 + variation(0.006)
-  const travel = ((pull + 1170 * p * (1.75 - 0.75 * p)) * spring) / friction
-  const curvature = variation(0.00009)
+export function launch(release: Pose, pull: number, stored: number) {
+  const friction = 1 + variation(0.004)
+  const travel = (pull + stored + windSpring(pull)) / friction
+  const curvature = variation(0.000024)
 
   function at(s: number): Pose {
     const turn = curvature * s
@@ -58,7 +70,7 @@ export function launch(release: Pose, pull: number) {
       break
     }
   }
-  const duration = 2900 * Math.sqrt(travel / (target + maxPull))
+  const duration = 3400 * Math.sqrt(travel / 2300)
   const drive = 0.1
   const peak = 1 / (drive / 2 + (1 - drive) / 3)
 

@@ -1,4 +1,4 @@
-import { distancePastLine, carLength, laneWidth, target, type Pose } from './game'
+import { distancePastLine, carLength, laneWidth, type Start, type Pose } from './game'
 
 const canvas = document.querySelector('canvas')!
 const desk = document.querySelector<HTMLElement>('#desk')!
@@ -9,9 +9,9 @@ export const carLoaded = car.decode()
 
 export function layout() {
   const { clientWidth: width, clientHeight: height } = canvas
-  const scale = Math.min((height * 0.435) / target, (width * 0.64) / laneWidth)
+  const scale = Math.min(height * 0.000435, (width * 0.64) / laneWidth)
   const start = height * 0.695
-  return { width, height, scale, start, goal: start - target * scale, lane: laneWidth * scale }
+  return { width, height, scale, start, lane: laneWidth * scale }
 }
 
 export function resize() {
@@ -22,8 +22,7 @@ export function resize() {
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0)
 }
 
-function finishLine(lane: number, height: number, opacity: number) {
-  const font = Math.max(14, Math.min(22, height * 0.022))
+function finishLine(lane: number) {
   const length = lane * 0.57
   ctx.save()
   ctx.fillStyle = '#d62d1f'
@@ -33,47 +32,57 @@ function finishLine(lane: number, height: number, opacity: number) {
     ctx.arc(side * length, 0, 3.5, 0, Math.PI * 2)
     ctx.fill()
   }
-  ctx.globalAlpha = opacity
-  ctx.font = '800 ' + font + 'px system-ui, sans-serif'
-  ctx.fillStyle = '#a1281b'
-  ctx.textAlign = 'center'
-  ctx.fillText('目标线', 0, -font * 0.7)
   ctx.restore()
 }
 
-export function render(pose: Pose, origin: Pose, aiming: boolean, out: boolean, reducedMotion: boolean) {
-  const { width, height, scale, goal, lane } = layout()
-  const progress = Math.max(0, Math.min(1, (pose.y - origin.y) / (target - origin.y)))
-  const factor = reducedMotion ? 1 : 1 + 0.26 * progress
-  const shift = (height * 0.55 - goal) * progress
-  desk.style.transformOrigin = '50% ' + goal + 'px'
-  desk.style.transform = 'translateY(' + shift + 'px) scale(' + factor + ')'
+type Scene = { aiming: boolean; launched: boolean; out: boolean; reducedMotion: boolean; lift: number }
+
+export function render(
+  pose: Pose,
+  origin: Start,
+  { aiming, launched, out, reducedMotion, lift }: Scene,
+) {
+  const { width, height, scale, start: baseline, lane } = layout()
+  const start = baseline - origin.y * scale
+  const travel = Math.max(0, pose.y - origin.y)
+  const progress = Math.min(1, travel / (origin.target - origin.y))
+  const factor = reducedMotion ? 1 : 1 + 0.22 * progress
+  const past = Math.max(0, pose.y - origin.target)
+  const tail = start - height * 0.14 * progress - Math.min(height * 0.16, past * scale * factor)
+  const scroll = tail - start + travel * scale * factor
+  const ground = start + scroll
+  const goal = (origin.y - origin.target) * scale
+  desk.style.transformOrigin = '50% ' + start + 'px'
+  desk.style.transform = 'translateY(' + scroll + 'px) scale(' + factor + ')'
   ctx.clearRect(0, 0, width, height)
+
   ctx.save()
-  ctx.translate(width / 2, goal + shift)
+  ctx.translate(width / 2, ground)
   ctx.scale(factor, factor)
-  const wash = ctx.createLinearGradient(0, -height * 0.4, 0, height * 0.7)
-  wash.addColorStop(0, '#fffefa00')
-  wash.addColorStop(0.4, '#fffefa25')
+  const wash = ctx.createLinearGradient(0, -ground / factor, 0, (height - ground) / factor)
+  wash.addColorStop(0.08, '#fffefa00')
+  wash.addColorStop(0.35, '#fffefa25')
   wash.addColorStop(1, '#fffefa00')
   ctx.fillStyle = wash
-  const top = -height * 0.4 * progress
-  ctx.fillRect(-lane / 2, top, lane, height * 0.7 - top)
+  ctx.fillRect(-lane / 2, -ground / factor, lane, height / factor)
   const dash = Math.min(23, height * 0.023)
+  const step = 1.85 * dash
   for (const side of [-1, 1]) {
     const x = (lane / 2) * side
     ctx.fillStyle = out && side === Math.sign(pose.x) ? '#d62d1f' : '#fffbed'
-    for (let i = -10; i < 30; i++) {
-      const y = dash * 1.85 * i
-      ctx.globalAlpha =
-        0.85 * Math.max(0, Math.min(1, (0.71 * height - y) / (0.22 * height), 1 + y / (height * 0.38)))
-      if (y < 0) ctx.globalAlpha *= progress
+    for (
+      let y = -Math.ceil(ground / (factor * step)) * step;
+      y < (height - ground) / factor;
+      y += step
+    ) {
+      const v = (ground + y * factor) / height
+      ctx.globalAlpha = 0.85 * Math.max(0, Math.min(1, (v - 0.12) * 5, (1 - v) * 5))
       ctx.fillRect(x - 1.6, y, 3.2, dash)
     }
   }
 
-  const opacity = Math.max(0, 1 - progress * 3)
-  const startY = -distancePastLine(origin) * scale
+  const opacity = launched ? 0 : 1
+  const startY = goal - distancePastLine(origin, origin.target) * scale
   ctx.globalAlpha = 0.85 * opacity
   ctx.fillStyle = '#fffbed'
   ctx.fillRect(-lane / 2, startY - 1, lane, 2)
@@ -81,12 +90,35 @@ export function render(pose: Pose, origin: Pose, aiming: boolean, out: boolean, 
   ctx.fillStyle = '#865325'
   ctx.textAlign = 'right'
   if (width > 600) ctx.fillText('起点', -lane / 2 - 11, startY + 5)
-  ctx.globalAlpha = 1
-  finishLine(lane, height, opacity)
+  ctx.globalAlpha = launched
+    ? Math.min(1, Math.max(0, ((ground + goal * factor) / height) * 10 - 1.5))
+    : 0
+  ctx.translate(0, goal)
+  finishLine(lane)
+  ctx.restore()
 
+  if (opacity > 0) {
+    ctx.save()
+    ctx.globalAlpha = opacity
+    const font = Math.max(16, Math.min(24, height * 0.026))
+    ctx.font = '800 ' + font + 'px system-ui, sans-serif'
+    ctx.fillStyle = '#a1281b'
+    ctx.textAlign = 'center'
+    ctx.fillText(
+      '↑  目标线  ' + (-distancePastLine(origin, origin.target) / 1000).toFixed(2) + ' m',
+      width / 2,
+      height * 0.265,
+    )
+    ctx.restore()
+  }
+
+  ctx.save()
+  ctx.translate(width / 2, ground)
+  ctx.scale(factor, factor)
   const carHeight = carLength * scale
   const carWidth = (carHeight * 18) / 31
-  ctx.translate(pose.x * scale, (target - pose.y) * scale)
+  ctx.translate(pose.x * scale, (origin.y - pose.y) * scale)
+  ctx.scale(1 + lift * 0.09, 1 + lift * 0.09)
   ctx.rotate(pose.angle)
   if (aiming) {
     ctx.strokeStyle = '#22334cbc'
@@ -103,7 +135,7 @@ export function render(pose: Pose, origin: Pose, aiming: boolean, out: boolean, 
     ctx.stroke()
   }
   ctx.shadowColor = '#48210ac4'
-  ctx.shadowOffsetY = carHeight * 0.045 * factor * devicePixelRatio
+  ctx.shadowOffsetY = carHeight * (0.045 + lift * 0.1) * factor * devicePixelRatio
   ctx.shadowOffsetX = carHeight * 0.016 * factor * devicePixelRatio
   ctx.shadowBlur = carHeight * 0.055 * factor * devicePixelRatio
   ctx.drawImage(car, -carWidth / 2, -carHeight, carWidth, carHeight)

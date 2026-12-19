@@ -10,6 +10,9 @@
   <body>
     <main>
       <div id="desk" aria-hidden="true">
+        <img class="pencil finish-pencil" src="/pencil.svg" alt="" />
+        <div class="clip finish-clip"></div>
+        <div class="clip finish-clip-small"></div>
         <img class="pad" src="/notebook.svg" alt="" />
         <img class="pencil" src="/pencil.svg" alt="" />
         <div class="cup"><div class="coffee"></div></div>
@@ -65,6 +68,22 @@
           </button>
         </nav>
       </header>
+      <div id="wind" hidden>
+        <svg
+          viewBox="0 0 24 24"
+          width="19"
+          height="19"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        >
+          <rect x="4" y="10" width="16" height="12" rx="3" />
+          <path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2" />
+        </svg>
+        <span></span>
+      </div>
       <div class="hint">
         <svg
           viewBox="0 0 30 52"
@@ -76,7 +95,7 @@
         >
           <path d="M15 3V7M15 16V22M15 31V48L4 37M15 48L26 37" />
         </svg>
-        向下拉，松手出发
+        <span id="instruction">拉到底，松手锁住</span>
       </div>
       <section id="result" hidden>
         <div id="score"><span id="status"></span> <b id="distance"></b><span id="unit"> mm</span></div>
@@ -85,10 +104,11 @@
     </main>
     <dialog aria-labelledby="rules">
       <h2 id="rules">怎么玩？</h2>
-      <p>向下拉车，松手出发。拉得越远，跑得越远。向左拉，车头朝右，反之朝左。</p>
+      <p><strong>拉到底再松手</strong>，锁住一圈发条。小车会回到起点，每圈约能跑 1 米。</p>
+      <p>看目标距离决定拉几圈。<strong>没拉到底就松手</strong>，小车立即出发。锁住后也可以轻点小车直接发车。第三拉松手一定发车。</p>
+      <p>左右拖动车尾可以瞄准。发条、摩擦和每次放车都有一点偏差。</p>
       <p>停车时，<strong>车尾要完全越过红线</strong>，越近越好。压线或车轮冲出虚线都算失败。</p>
-      <p>每局起点和朝向都会变。发条松紧和桌面摩擦也会略微影响距离和方向。</p>
-      <p class="keys">按住空格蓄力，用 ← → 调整车头，松开发射。按 Esc 取消。</p>
+      <p class="keys">按住空格后拉，用 ← → 瞄准。Esc 取消本次后拉。</p>
       <form method="dialog"><button>知道了</button></form>
     </dialog>
     <script type="module" src="/src/main.ts"></script>

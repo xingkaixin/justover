@@ -32,7 +32,7 @@ main {
 #desk::before {
   content: "";
   position: absolute;
-  inset: -40% 0 0;
+  inset: -160% 0 0;
   z-index: -2;
   background:
     radial-gradient(ellipse at 42% 54%, #fff2d960, #ffdfa82b 50%, #79370621 110%),
@@ -267,4 +267,30 @@ dialog::backdrop { background:#39220b63 }
   .best span:not(.unit) { display:none }
   h1 { width:28vw }
   :root { --edge:10px }
+}
+#wind {
+  position:absolute;
+  top:36%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  color: #23344c;
+  font-size:clamp(14px,2.2dvh,20px);
+  font-weight:750;
+  white-space:nowrap;
+  pointer-events:none;
+}
+#wind:not([hidden]) { display:flex; gap:6px; align-items:center }
+#wind.ready { color:#07594c; background:#fffbe8; padding:6px 14px; border-radius:24px }
+#wind svg[hidden] { display:none }
+@media (max-width:600px) {
+  .hint { font-size: min(4vw, 16px) }
+}
+
+.finish-pencil { left:auto; right:18%; top:-57%; transform:rotate(-28deg); filter:hue-rotate(175deg) drop-shadow(.22em .32em .17em #70300475) }
+.finish-clip { top:-36%; left:20%; color:#ec4331; transform:rotate(35deg) }
+.finish-clip-small { top:-45%; left:16%; color:#ebac00; transform:rotate(-57deg) }
+@media (max-aspect-ratio: 1/1) {
+  .finish-pencil { right:9%; transform:rotate(-12deg) }
+  .finish-clip { left:13% }
+  .finish-clip-small { left:10% }
 }
