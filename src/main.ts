@@ -7,8 +7,7 @@ import {
   windUp,
   carLength,
   type Failure,
-  replaceCar,
-  windSpring,
+  startWinding,
   type Pose,
 } from './game'
 import { carLoaded, layout, render, resize } from './renderer'
@@ -17,12 +16,8 @@ import * as audio from './audio'
 const canvas = document.querySelector('canvas')!
 const hint = document.querySelector<HTMLElement>('.hint')!
 const arrow = hint.querySelector('svg')!
-const instruction = document.querySelector('#instruction')!
-const wind = document.querySelector<HTMLElement>('#wind')!
-const windText = wind.querySelector('span')!
-const actions = document.querySelector<HTMLElement>('#actions')!
-const lockButton = document.querySelector<HTMLButtonElement>('#lock')!
-const launchButton = document.querySelector<HTMLButtonElement>('#launch')!
+const badge = document.querySelector<HTMLElement>('#wind')!
+const windText = badge.querySelector('span')!
 const result = document.querySelector<HTMLElement>('#result')!
 const score = document.querySelector<HTMLElement>('#score')!
 const status = document.querySelector('#status')!
@@ -34,47 +29,52 @@ const sound = document.querySelector('#sound')!
 const retry = document.querySelector<HTMLButtonElement>('#retry')!
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
 let record = Number(localStorage.getItem('edgeBest')) || Infinity
-let state: 'ready' | 'charging' | 'held' | 'returning' | 'rolling' | 'result' = 'ready'
-let origin = newStart()
-let car: Pose = origin
-let winds = 0
-let stored = 0
-let lift = 0
+let state: 'ready' | 'charging' | 'rolling' | 'result' = 'ready'
+let start = newStart()
+let wind = startWinding(start)
+let winding = wind(0)
+let car: Pose = start
 let failure: Failure = null
 let fall = 0
 let pull = 0
 let steer = 0
-let windStart = 0
+let pushing = false
+let lastTime = 0
 let drag: { id: number; x: number; y: number } | undefined
 
 function draw() {
-  if (state === 'ready') arrow.style.translate = origin.x * layout().scale + 'px'
-  render(car, origin, {
-    aiming: state === 'charging' || state === 'held',
+  const { scale, width, start: baseline } = layout()
+  const aiming = state === 'charging'
+  if (state === 'ready') arrow.style.translate = start.x * scale + 'px'
+  badge.hidden = !aiming || winding.locks === 0
+  if (!badge.hidden) {
+    const nose = car.x + Math.sin(car.angle) * carLength
+    const side = start.x > 0 ? -1 : 1
+    badge.style.left = width / 2 + (nose + side * carLength * 0.52) * scale + 'px'
+    badge.style.top = baseline - (car.y + carLength) * scale + 'px'
+    badge.classList.toggle('locked', winding.returning)
+  }
+  render(car, winding.origin, {
+    aiming,
     launched: state === 'rolling' || state === 'result',
     failure,
     fall,
     reducedMotion: reducedMotion.matches,
-    lift,
+    lift: aiming && winding.returning && !reducedMotion.matches ? Math.min(1, pull / 65) : 0,
   })
 }
 
 function reset() {
-  if (state === 'result') {
-    origin = newStart()
-    winds = stored = 0
-  }
-  instruction.textContent = winds ? '继续下拉蓄力' : '向下拉，松手选择'
-  wind.hidden = winds === 0
-  windText.textContent = '已锁 ' + winds + ' 次'
-  actions.hidden = winds === 0
-  lockButton.hidden = true
+  if (state === 'result') start = newStart()
+  wind = startWinding(start)
+  winding = wind(0)
   state = 'ready'
-  car = origin
-  pull = steer = lift = 0
+  car = start
+  pull = steer = 0
   failure = null
   fall = 0
   drag = undefined
+  pushing = false
   hint.hidden = false
   result.hidden = true
   draw()
@@ -107,48 +107,19 @@ function finish(delta: number) {
 
 function charge(distance: number) {
   const next = Math.max(0, Math.min(maxPull, distance))
-  if (next === maxPull && pull < maxPull) audio.beep(520, 0.12)
-  if (Math.floor(pull / 25) !== Math.floor(next / 25)) audio.beep(920)
-  pull = next
-  car = windUp(origin, pull, steer)
-  draw()
-}
-
-function lock() {
-  state = 'returning'
-  actions.hidden = true
-  wind.hidden = false
-  stored += windSpring(pull)
-  winds++
-  const from = car
-  origin = replaceCar(origin, car.angle)
-  audio.beep(820, 0.14)
-  windText.textContent = '已锁 ' + winds + ' 次'
-  const start = performance.now()
-  function moveBack(now: number) {
-    const t = Math.max(0, Math.min(1, (now - start) / 280))
-    const k = t * t * (3 - 2 * t)
-    lift = Math.sin(t * Math.PI)
-    car = {
-      x: from.x + k * (origin.x - from.x),
-      y: from.y + k * (origin.y - from.y),
-      angle: from.angle + k * (origin.angle - from.angle),
-    }
-    draw()
-    if (t < 1) requestAnimationFrame(moveBack)
-    else reset()
+  const previous = winding
+  winding = wind(next)
+  if (winding.locks > previous.locks) {
+    audio.beep(1050, 0.035)
+    audio.beep(560, 0.09, 0.035)
+    windText.textContent = '×' + winding.locks
+  } else if (next === maxPull && pull < maxPull) {
+    audio.beep(520, 0.12)
+  } else if (next > pull && !winding.returning && Math.floor(pull / 25) !== Math.floor(next / 25)) {
+    audio.beep(920)
   }
-  if (reducedMotion.matches) reset()
-  else requestAnimationFrame(moveBack)
-}
-
-function hold() {
-  drag = undefined
-  if (pull === 0) return reset()
-  state = 'held'
-  wind.hidden = true
-  actions.hidden = false
-  lockButton.hidden = false
+  pull = next
+  car = windUp(winding.origin, pull, steer)
   draw()
 }
 
@@ -164,9 +135,10 @@ function drop(delta: number) {
 }
 
 function fire() {
+  if (!winding.stored && !winding.active) return reset()
+  drag = undefined
   state = 'rolling'
-  hint.hidden = wind.hidden = actions.hidden = true
-  const sample = launch(car, pull, stored, origin.target)
+  const sample = launch(car, pull, winding, winding.origin.target)
   const start = performance.now()
   audio.beep(340, 0.08)
   result.hidden = false
@@ -175,7 +147,7 @@ function fire() {
     const motion = sample(Math.max(0, now - start))
     car = motion.car
     failure = motion.failure
-    const delta = distancePastLine(car, origin.target)
+    const delta = distancePastLine(car, winding.origin.target)
     showDistance(delta)
     audio.roll(motion.speed)
     if (failure === 'drop') return drop(delta)
@@ -188,25 +160,21 @@ function fire() {
 
 function begin() {
   audio.unlock()
-  hint.hidden = actions.hidden = true
+  hint.hidden = true
   state = 'charging'
   draw()
 }
 
 canvas.onpointerdown = (event) => {
-  if ((state !== 'ready' && state !== 'held') || event.button !== 0) return
-  const { width, start, lane, scale } = layout()
+  if (state !== 'ready' || event.button !== 0) return
+  const { width, start: baseline, lane, scale } = layout()
   if (
     Math.abs(event.clientX - width / 2) > lane / 2 ||
-    event.clientY < start - (origin.y + carLength + 60) * scale
+    event.clientY < baseline - (start.y + carLength + 60) * scale
   )
     return
   canvas.setPointerCapture(event.pointerId)
-  drag = {
-    id: event.pointerId,
-    x: event.clientX + steer * scale * 1200,
-    y: event.clientY - pull * scale,
-  }
+  drag = { id: event.pointerId, x: event.clientX, y: event.clientY }
   begin()
 }
 
@@ -220,7 +188,7 @@ canvas.onpointermove = move
 canvas.onpointerup = (event) => {
   if (drag?.id !== event.pointerId) return
   move(event)
-  hold()
+  fire()
 }
 
 function cancel() {
@@ -231,17 +199,26 @@ canvas.onpointercancel = (event) => {
 }
 window.addEventListener('blur', cancel)
 
-const keyboardRate = maxPull / 1200
+function moveWithKeys(now: number) {
+  const elapsed = Math.max(0, now - lastTime)
+  lastTime += elapsed
+  charge(pull + (elapsed * maxPull) / (pushing ? -420 : 1200))
+}
+
+function windWithKeys(now: number) {
+  if (state !== 'charging' || drag) return
+  moveWithKeys(now)
+  requestAnimationFrame(windWithKeys)
+}
+
 window.addEventListener('keydown', (event) => {
   if (dialog.open) return
-  if (event.code === 'Escape' && (state === 'held' || state === 'charging')) return reset()
-  if (event.code === 'KeyL' && state === 'held') return lock()
-  if (event.code === 'Enter' && !actions.hidden && !(event.target instanceof HTMLButtonElement))
-    return fire()
-  if (state === 'charging' && !drag && (event.code === 'ArrowLeft' || event.code === 'ArrowRight')) {
+  if (event.code === 'Escape') return cancel()
+  if (state === 'charging' && !drag && ['ArrowLeft', 'ArrowRight', 'ArrowUp'].includes(event.code)) {
     event.preventDefault()
-    steer = car.angle - origin.angle + (event.code === 'ArrowLeft' ? -0.02 : 0.02)
-    charge(pull)
+    moveWithKeys(event.timeStamp)
+    if (event.code === 'ArrowUp') pushing = true
+    else steer = car.angle - winding.origin.angle + (event.code === 'ArrowLeft' ? -0.02 : 0.02)
   }
   if (event.code !== 'Space' || event.target instanceof HTMLButtonElement) return
   event.preventDefault()
@@ -249,18 +226,15 @@ window.addEventListener('keydown', (event) => {
   if (state === 'result') return reset()
   if (state !== 'ready') return
   begin()
-  windStart = event.timeStamp
-  function wind(now: number) {
-    if (state !== 'charging' || drag) return
-    charge((now - windStart) * keyboardRate)
-    if (pull < maxPull) requestAnimationFrame(wind)
-  }
-  requestAnimationFrame(wind)
+  lastTime = event.timeStamp
+  requestAnimationFrame(windWithKeys)
 })
 window.addEventListener('keyup', (event) => {
-  if (event.code === 'Space' && state === 'charging' && !drag) {
-    charge((event.timeStamp - windStart) * keyboardRate)
-    hold()
+  if (state !== 'charging' || drag) return
+  if (event.code === 'ArrowUp' || event.code === 'Space') {
+    moveWithKeys(event.timeStamp)
+    pushing = false
+    if (event.code === 'Space') fire()
   }
 })
 sound.setAttribute('aria-pressed', String(audio.enabled))
@@ -273,8 +247,6 @@ document.querySelector('#help')!.addEventListener('click', () => {
   cancel()
   dialog.showModal()
 })
-lockButton.addEventListener('click', lock)
-launchButton.addEventListener('click', fire)
 retry.addEventListener('click', reset)
 window.addEventListener('resize', () => {
   resize()

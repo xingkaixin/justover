@@ -17,17 +17,49 @@ export function newStart(): Start {
   return { x: variation(105), y: variation(60), angle: variation(0.085), target: 2100 + variation(540) }
 }
 
-export function replaceCar(start: Start, angle: number): Start {
+function replaceCar(start: Start): Start {
   return {
     ...start,
     x: start.x + variation(15),
     y: start.y + variation(12),
-    angle: angle + variation(0.015),
+    angle: start.angle + variation(0.015),
   }
 }
 
-export function windSpring(pull: number) {
+function windSpring(pull: number) {
   return 1000 * (pull / maxPull) * (1 + variation(0.006))
+}
+
+export function startWinding(start: Start) {
+  let origin = start
+  let stored = 0
+  let locks = 0
+  let base = 0
+  let peak = 0
+  let returning = false
+
+  return (pull: number) => {
+    // Ignore about 10 screen pixels of finger jitter before changing direction.
+    const reversal = 32
+    if (returning) {
+      base = Math.min(base, pull)
+      if (pull - base >= reversal || base === 0) {
+        returning = false
+        peak = base
+      }
+    }
+    if (!returning) {
+      peak = Math.max(peak, pull)
+      if (peak - pull >= reversal) {
+        stored += windSpring(peak - base)
+        locks++
+        origin = replaceCar(origin)
+        returning = true
+        base = pull
+      }
+    }
+    return { origin, stored, locks, returning, active: returning ? 0 : Math.max(0, pull - base) }
+  }
 }
 
 export function windUp(start: Pose, pull: number, steer: number): Pose {
@@ -51,9 +83,14 @@ function failureAt(car: Pose, target: number): Failure {
   return leadingWheel > target + edgeDistance ? 'drop' : null
 }
 
-export function launch(release: Pose, pull: number, stored: number, target: number) {
+export function launch(
+  release: Pose,
+  pull: number,
+  winding: { stored: number; active: number },
+  target: number,
+) {
   const friction = 1 + variation(0.004)
-  const travel = (pull + stored + windSpring(pull)) / friction
+  const travel = (pull + winding.stored + windSpring(winding.active)) / friction
   const curvature = variation(0.000024)
 
   function at(s: number): Pose {

@@ -31,7 +31,7 @@
         <div class="clip coral"></div>
         <div class="clip green"></div>
       </div>
-      <canvas aria-label="回力车赛道，向下拉车，松手后选择锁住或发车"></canvas>
+      <canvas aria-label="回力车赛道，下拉蓄力，上推锁轮，松手发车"></canvas>
       <header>
         <div class="best" aria-label="最佳成绩">
           <svg
@@ -84,10 +84,6 @@
         </svg>
         <span></span>
       </div>
-      <div id="actions" hidden>
-        <button id="lock">锁住放回</button>
-        <button id="launch">发车</button>
-      </div>
       <div class="hint">
         <svg
           viewBox="0 0 30 52"
@@ -99,7 +95,7 @@
         >
           <path d="M15 3V7M15 16V22M15 31V48L4 37M15 48L26 37" />
         </svg>
-        <span id="instruction">向下拉，松手选择</span>
+        下拉蓄力，上推锁轮<br />松手发车
       </div>
       <section id="result" hidden>
         <div id="score"><span id="status"></span> <b id="distance"></b><span id="unit"> mm</span></div>
@@ -108,16 +104,16 @@
     </main>
     <dialog aria-labelledby="rules">
       <h2 id="rules">怎么玩？</h2>
-      <p>向下拉车，左右调整方向。松手后可以继续拖动微调。</p>
+      <p>按住小车往下拉，左右调整方向。<strong>松手立即发车。</strong></p>
       <p>
-        <strong>锁住放回</strong>会保留这次蓄力，可以继续拉。每拉满一次约能跑 1
-        米。选<strong>发车</strong>就释放全部动力。
+        想多拉几次，就一直按着。<strong>往上推会锁住车轮</strong>，保留刚才的蓄力。推回一段就能再拉，每拉满一次约能跑
+        1 米。
       </p>
       <p>
         车尾完全越过红线才算成功，越近越好。直行时最多能越线 12
         厘米。前轮越过桌沿或车轮冲出侧边虚线，本局无成绩。
       </p>
-      <p class="keys">按住空格后拉，← → 瞄准。松开后按 L 锁住，Enter 发车，Esc 取消本次后拉。</p>
+      <p class="keys">按住空格蓄力，按住 ↑ 推回，← → 瞄准。松开空格发车，Esc 取消。</p>
       <form method="dialog"><button>知道了</button></form>
     </dialog>
     <script type="module" src="/src/main.ts"></script>

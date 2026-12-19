@@ -270,33 +270,17 @@ dialog::backdrop { background:#39220b63 }
 }
 #wind {
   position:absolute;
-  top:36%;
-  left:50%;
   transform:translate(-50%,-50%);
-  color: #23344c;
-  font-size:clamp(14px,2.2dvh,20px);
-  font-weight:750;
+  color:#25354c;
+  font:bold clamp(14px,2dvh,20px) system-ui,sans-serif;
+  font-variant-numeric:tabular-nums;
   white-space:nowrap;
   pointer-events:none;
 }
-#wind:not([hidden]) { display:flex; gap:6px; align-items:center }
-#actions {
-  position:absolute;
-  top:36%;
-  left:50%;
-  transform:translate(-50%,-50%);
-  white-space:nowrap;
-}
-#actions:not([hidden]) { display:flex; gap:12px }
-#lock[hidden] { display:none }
-#launch {
-  background:#22334c;
-  color:white;
-  box-shadow:0 3px 0 #0d1829, 0 5px 8px #5127004d;
-  min-width:100px;
-}
-#wind:not([hidden]):has(+ #actions:not([hidden])) { margin-left:-54px }
-#wind:not([hidden]) + #actions { margin-left:54px }
+#wind:not([hidden]) { display:flex; align-items:center; gap:3px }
+#wind.locked { color:#075e48 }
+#wind svg { width:1em; height:1em }
+.hint { line-height:1.55 }
 #score {
   display:inline-block;
   background:var(--ivory);
@@ -305,8 +289,6 @@ dialog::backdrop { background:#39220b63 }
   box-shadow:0 3px 8px #2d1b0f30;
 }
 @media (max-width:600px), (max-height:540px) {
-  #actions button { padding:0 15px; min-height:40px; font-size:15px }
-  #launch { min-width:80px }
   #score { padding:2px 12px 5px }
 }
 @media (max-width:600px) {
