@@ -10,7 +10,8 @@ import {
   startWinding,
   type Pose,
 } from './game'
-import { carLoaded, layout, render, resize } from './renderer'
+import { setScene, layout, render, resize } from './renderer'
+import { initGarage, nextSetup } from './garage'
 import * as audio from './audio'
 
 const canvas = document.querySelector('canvas')!
@@ -24,11 +25,13 @@ const status = document.querySelector('#status')!
 const distance = document.querySelector('#distance')!
 const unit = document.querySelector<HTMLElement>('#unit')!
 const best = document.querySelector('#best')!
-const dialog = document.querySelector('dialog')!
+const dialog = document.querySelector<HTMLDialogElement>('#helpDialog')!
+const customize = document.querySelector<HTMLButtonElement>('#customize')!
 const sound = document.querySelector('#sound')!
 const retry = document.querySelector<HTMLButtonElement>('#retry')!
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
-let record = Number(localStorage.getItem('edgeBest')) || Infinity
+let setup = nextSetup(false)
+let record = Infinity
 let state: 'ready' | 'charging' | 'rolling' | 'result' = 'ready'
 let start = newStart()
 let wind = startWinding(start)
@@ -64,8 +67,19 @@ function draw() {
   })
 }
 
+function applySetup() {
+  record = Number(localStorage.getItem(setup.recordKey)) || Infinity
+  best.textContent = isFinite(record) ? millimeters(record) : '—'
+  setScene(setup.surface, setup.sprite, draw)
+}
+
 function reset() {
-  if (state === 'result') start = newStart()
+  if (state === 'result') {
+    start = newStart()
+    setup = nextSetup(true)
+    applySetup()
+  }
+  customize.hidden = false
   wind = startWinding(start)
   winding = wind(0)
   state = 'ready'
@@ -94,7 +108,7 @@ function finish(delta: number) {
   const crossed = !failure && delta > 0
   if (crossed && delta < record) {
     record = delta
-    localStorage.setItem('edgeBest', String(record))
+    localStorage.setItem(setup.recordKey, String(record))
     best.textContent = millimeters(record)
     if (!reducedMotion.matches) {
       best.parentElement!.animate({ transform: ['scale(1)', 'scale(1.12)', 'scale(1)'] }, 420)
@@ -138,7 +152,7 @@ function fire() {
   if (!winding.stored && !winding.active) return reset()
   drag = undefined
   state = 'rolling'
-  const sample = launch(car, pull, winding, winding.origin.target)
+  const sample = launch(car, pull, winding, winding.origin.target, setup.tune)
   const start = performance.now()
   audio.beep(340, 0.08)
   result.hidden = false
@@ -160,6 +174,7 @@ function fire() {
 
 function begin() {
   audio.unlock()
+  customize.hidden = true
   hint.hidden = true
   state = 'charging'
   draw()
@@ -212,7 +227,7 @@ function windWithKeys(now: number) {
 }
 
 window.addEventListener('keydown', (event) => {
-  if (dialog.open) return
+  if (document.querySelector('dialog[open]')) return
   if (event.code === 'Escape') return cancel()
   if (state === 'charging' && !drag && ['ArrowLeft', 'ArrowRight', 'ArrowUp'].includes(event.code)) {
     event.preventDefault()
@@ -252,6 +267,10 @@ window.addEventListener('resize', () => {
   resize()
   draw()
 })
-if (isFinite(record)) best.textContent = millimeters(record)
+initGarage(() => {
+  setup = nextSetup(false)
+  applySetup()
+  customize.blur()
+})
 resize()
-carLoaded.then(draw)
+applySetup()

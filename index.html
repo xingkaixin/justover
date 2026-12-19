@@ -4,12 +4,26 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Just Over · 再走一点</title>
-    <link rel="icon" href="/car.svg" />
+    <link rel="icon" href="/src/art/coupe.svg" />
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
     <main>
       <div id="desk" aria-hidden="true">
+        <div class="rink">
+          <div class="goal-circle"></div>
+          <img class="stick" alt="" src="/stick.svg" />
+          <i class="puck"></i>
+          <i class="puck spare"></i>
+        </div>
+        <div class="pool">
+          <div class="cue"></div>
+          <i class="ball black" data-n="8"></i>
+          <i class="ball yellow" data-n="1"></i>
+          <i class="ball red" data-n="3"></i>
+          <i class="ball white"></i>
+          <i class="ball violet" data-n="4"></i>
+        </div>
         <img class="pencil finish-pencil" src="/pencil.svg" alt="" />
         <div class="clip finish-clip"></div>
         <div class="clip finish-clip-small"></div>
@@ -54,6 +68,12 @@
         </div>
         <h1><img src="/logo.svg" alt="Just Over" /></h1>
         <nav>
+          <button id="customize" aria-label="车库">
+            <svg viewBox="0 0 24 24">
+              <path d="M3 10l2.6-5h12.8l2.6 5M3 10h18l1 3v5H2v-5ZM5 14h2m10 0h2M4 18v2m16-2v2" />
+            </svg>
+            车库
+          </button>
           <button id="sound" aria-label="音效" aria-pressed="true">
             <svg viewBox="0 0 24 24">
               <path d="M3 9H7L12 5V19L7 15H3Z" fill="currentColor" />
@@ -102,17 +122,60 @@
         <button id="retry">再来一次</button>
       </section>
     </main>
-    <dialog aria-labelledby="rules">
+    <dialog id="garage" aria-labelledby="garage-title">
+      <form>
+        <div class="garage-header">
+          <h2 id="garage-title">车库</h2>
+          <button type="button" id="closeGarage" aria-label="取消">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M6 6L18 18M6 18L18 6"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+              />
+            </svg>
+          </button>
+        </div>
+        <div class="section-title">
+          <h3>场地</h3>
+          <label><input id="shuffle" type="checkbox" />每局随机场地</label>
+        </div>
+        <div id="surfaces" class="options"></div>
+        <div class="section-title">
+          <h3>车型</h3>
+          <span id="range"></span>
+        </div>
+        <div id="models" class="options"></div>
+        <div class="custom-row">
+          <div>
+            <h3>车漆</h3>
+            <div id="paints"></div>
+          </div>
+          <label
+            >车号<input
+              id="number"
+              inputmode="numeric"
+              pattern="[0-9]{1,2}"
+              maxlength="2"
+              required
+              autocomplete="off"
+          /></label>
+        </div>
+        <button type="submit" id="save">上赛道</button>
+      </form>
+    </dialog>
+    <dialog id="helpDialog" aria-labelledby="rules">
       <h2 id="rules">怎么玩？</h2>
       <p>按住小车往下拉，左右调整方向。<strong>松手立即发车。</strong></p>
       <p>
-        想多拉几次，就一直按着。<strong>往上推会锁住车轮</strong>，保留刚才的蓄力。推回一段就能再拉，每拉满一次约能跑
-        1 米。
+        想多拉几次，就一直按着。<strong>往上推会锁住车轮</strong>，保留刚才的蓄力。推回一段就能再拉。
       </p>
       <p>
         车尾完全越过红线才算成功，越近越好。直行时最多能越线 12
         厘米。前轮越过桌沿或车轮冲出侧边虚线，本局无成绩。
       </p>
+      <p>车库里可以选场地和车型。每种搭配单独记录最佳成绩，车漆和车号不影响手感。</p>
       <p class="keys">按住空格蓄力，按住 ↑ 推回，← → 瞄准。松开空格发车，Esc 取消。</p>
       <form method="dialog"><button>知道了</button></form>
     </dialog>

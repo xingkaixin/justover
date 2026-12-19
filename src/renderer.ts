@@ -7,13 +7,22 @@ import {
   type Start,
   type Pose,
 } from './game'
+import type { Surface } from './tuning'
 
 const canvas = document.querySelector('canvas')!
 const desk = document.querySelector<HTMLElement>('#desk')!
 const ctx = canvas.getContext('2d')!
 const car = new Image()
-car.src = '/car.svg'
-export const carLoaded = car.decode()
+let surface: Surface = 'wood'
+
+export function setScene(next: Surface, sprite: string, draw: () => void) {
+  surface = next
+  document.body.dataset.surface = surface
+  if (car.src !== sprite) {
+    car.onload = draw
+    car.src = sprite
+  } else draw()
+}
 
 export function layout() {
   const { clientWidth: width, clientHeight: height } = canvas
@@ -33,7 +42,7 @@ export function resize() {
 function finishLine(lane: number) {
   const length = lane * 0.57
   ctx.save()
-  ctx.fillStyle = '#d62d1f'
+  ctx.fillStyle = surface === 'felt' ? '#ff705b' : '#d62d1f'
   ctx.fillRect(-length, -1, 2 * length, 2)
   for (const side of [-1, 1]) {
     ctx.beginPath()
@@ -108,9 +117,10 @@ export function render(
   ctx.fillRect(-lane / 2, -ground / factor, lane, height / factor)
   const dash = Math.min(23, height * 0.023)
   const step = 1.85 * dash
+  const marking = surface === 'ice' ? '#4a80a3' : '#fffbed'
   for (const side of [-1, 1]) {
     const x = (lane / 2) * side
-    ctx.fillStyle = failure === 'side' && side === Math.sign(pose.x) ? '#d62d1f' : '#fffbed'
+    ctx.fillStyle = failure === 'side' && side === Math.sign(pose.x) ? '#d62d1f' : marking
     for (
       let y = -Math.ceil(ground / (factor * step)) * step;
       y < (height - ground) / factor;
@@ -125,10 +135,10 @@ export function render(
   const opacity = launched ? 0 : 1
   const startY = goal - distancePastLine(origin, origin.target) * scale
   ctx.globalAlpha = 0.85 * opacity
-  ctx.fillStyle = '#fffbed'
+  ctx.fillStyle = marking
   ctx.fillRect(-lane / 2, startY - 1, lane, 2)
   ctx.font = 'bold ' + Math.max(12, Math.min(17, height * 0.018)) + 'px system-ui, sans-serif'
-  ctx.fillStyle = '#865325'
+  ctx.fillStyle = surface === 'felt' ? '#fffbe9' : surface === 'ice' ? '#2d5176' : '#865325'
   ctx.textAlign = 'right'
   if (width > 600) ctx.fillText('起点', -lane / 2 - 11, startY + 5)
   ctx.globalAlpha = launched
@@ -146,7 +156,7 @@ export function render(
     ctx.globalAlpha = opacity
     const font = Math.max(16, Math.min(24, height * 0.026))
     ctx.font = '800 ' + font + 'px system-ui, sans-serif'
-    ctx.fillStyle = '#a1281b'
+    ctx.fillStyle = surface === 'felt' ? '#ffeb94' : surface === 'ice' ? '#123e69' : '#a1281b'
     ctx.textAlign = 'center'
     ctx.fillText(
       '↑  目标线  ' + (-distancePastLine(origin, origin.target) / 1000).toFixed(2) + ' m',
@@ -170,7 +180,7 @@ export function render(
     ctx.globalAlpha = 1 - fall ** 3
   }
   if (aiming) {
-    ctx.strokeStyle = '#22334cbc'
+    ctx.strokeStyle = surface === 'felt' ? '#fffbe9' : '#22334cbc'
     ctx.lineWidth = 3
     ctx.lineCap = 'round'
     ctx.lineJoin = 'round'
@@ -187,6 +197,6 @@ export function render(
   ctx.shadowOffsetY = carHeight * (0.045 + lift * 0.1) * factor * devicePixelRatio
   ctx.shadowOffsetX = carHeight * 0.016 * factor * devicePixelRatio
   ctx.shadowBlur = carHeight * 0.055 * factor * devicePixelRatio
-  ctx.drawImage(car, -carWidth / 2, -carHeight, carWidth, carHeight)
+  if (car.naturalWidth) ctx.drawImage(car, -carWidth / 2, -carHeight, carWidth, carHeight)
   ctx.restore()
 }

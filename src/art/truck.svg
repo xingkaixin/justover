@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="620" viewBox="0 0 180 310">
+  <defs>
+    <linearGradient id="paint">
+      <stop stop-color="hsl(var(--hue, 4),75%,31%)"/><stop offset=".06" stop-color="hsl(var(--hue, 4),100%,66%)"/><stop offset=".16" stop-color="hsl(var(--hue, 4),100%,58%)"/><stop offset=".65" stop-color="hsl(var(--hue, 4),97%,54%)"/><stop offset=".91" stop-color="hsl(var(--hue, 4),85%,49%)"/><stop offset="1" stop-color="hsl(var(--hue, 4),76%,26%)"/>
+    </linearGradient>
+    <linearGradient id="glass" x2=".32" y2="1">
+      <stop stop-color="#0d1f2b"/><stop offset=".48" stop-color="#49647a"/><stop offset=".5" stop-color="#23384a"/><stop offset="1" stop-color="#061928"/>
+    </linearGradient>
+    <linearGradient id="steel" x2="0" y2="1">
+      <stop stop-color="#b2bec6"/><stop offset=".42" stop-color="#657382"/><stop offset=".53" stop-color="#303741"/><stop offset="1" stop-color="#151921"/>
+    </linearGradient>
+    <pattern id="tread" width="14" height="10" patternUnits="userSpaceOnUse">
+      <path fill="#36373b" d="M0 0h14v10H0Z"/><path d="M0 2l7 4 7-4" stroke="#121416" fill="none" stroke-width="4"/>
+    </pattern>
+    <g id="side">
+      <rect x="9" y="30" width="39" height="74" rx="9" fill="url(#tread)" stroke="#161a23" stroke-width="3"/>
+      <rect x="9" y="200" width="39" height="74" rx="9" fill="url(#tread)" stroke="#161a23" stroke-width="3"/>
+      <rect x="13" y="113" width="23" height="77" rx="4" fill="#2a323b"/>
+      <path stroke="#929da2" stroke-width="4" d="M16 120V184"/>
+      <rect x="15" y="26" width="40" height="73" rx="11" fill="url(#paint)" stroke="hsl(var(--hue, 4),76%,26%)" stroke-width="3"/>
+      <rect x="15" y="198" width="40" height="73" rx="11" fill="url(#paint)" stroke="hsl(var(--hue, 4),76%,26%)" stroke-width="3"/>
+      <path fill="#172231" d="M23 100 3 96Q0 97 1 109L23 118Z"/>
+      <path fill="#8697a3" d="M5 100l14 3v4l-14-2Z"/>
+    </g>
+  </defs>
+  <rect x="29" y="2" width="122" height="306" rx="11" fill="url(#steel)" stroke="#1b2129" stroke-width="3"/>
+  <use href="#side"/><use href="#side" transform="translate(180) scale(-1 1)"/>
+  <rect x="23" y="14" width="134" height="273" rx="13" fill="url(#paint)" stroke="hsl(var(--hue, 4),76%,26%)" stroke-width="3"/>
+  <path fill="#131d26" d="M52 14h76v18H52Z"/>
+  <path stroke="#8d959d" stroke-width="3" d="M59 17v12m10-12v12m10-12v12m10-12v12m10-12v12m10-12v12m10-12v12"/>
+  <path d="M39 44h102l5 46H34Z" fill="url(#paint)" stroke="hsl(var(--hue, 4),73%,41%)" stroke-width="2"/>
+  <path d="M52 47h76l7 33H45Z" fill="#242933"/>
+  <path d="M63 54h54M60 61h60M57 68h66" stroke="#505c67" stroke-width="4"/>
+  <g fill="#fff6c5" stroke="#403839" stroke-width="4">
+    <circle cx="38" cy="26" r="11"/><circle cx="142" cy="26" r="11"/>
+  </g>
+  <path d="M31 93Q90 84 149 93L141 133H39Z" fill="url(#glass)" stroke="#151e2b" stroke-width="5"/>
+  <path d="M39 97L59 96L46 123Z" fill="#c4e9ff" opacity=".48"/>
+  <rect x="28" y="127" width="124" height="90" rx="9" fill="#172230"/>
+  <rect x="38" y="125" width="104" height="94" rx="8" fill="url(#paint)" stroke="hsl(var(--hue, 4),76%,26%)" stroke-width="2"/>
+  <path d="M47 128V214M133 128V214" stroke="#fff6d5" stroke-width="8"/>
+  <path d="M34 124H146" stroke="#202633" stroke-width="13"/>
+  <path d="M40 122H141" stroke="#ffedb3" stroke-width="6" stroke-dasharray="8 3"/>
+  <circle cx="90" cy="170" r="34" fill="#fffbe8" stroke="hsl(var(--hue, 4),81%,27%)" stroke-width="3"/>
+  <rect x="32" y="222" width="116" height="56" rx="4" fill="#1e2732"/>
+  <path stroke="#495463" stroke-width="4" d="M42 227v45m10-45v45m10-45v45m56-45v45m10-45v45m10-45v45"/>
+  <circle cx="90" cy="254" r="32" fill="#262729" stroke="#11151a" stroke-width="6"/>
+  <circle cx="90" cy="254" r="29" fill="none" stroke="#4b4d50" stroke-width="7" stroke-dasharray="4 4"/>
+  <circle cx="90" cy="254" r="16" fill="url(#steel)" stroke="#90979c" stroke-width="4"/>
+  <circle cx="90" cy="254" r="9" fill="#151d27"/>
+  <path d="M30 281H57M123 281H150" stroke="#ff542a" stroke-width="9"/>
+  <path d="M35 291H145" stroke="#aab0b8" stroke-width="4"/>
+  <rect x="73" y="293" width="34" height="11" rx="3" fill="#161b22"/>
+  <text x="90" y="170" dy=".36em" text-anchor="middle" font-family="Arial, sans-serif" font-style="italic" font-weight="900" font-size="50" fill="#18263a" stroke="#18263a" stroke-width="2">7</text>
+</svg>

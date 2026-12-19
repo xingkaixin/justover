@@ -1,3 +1,5 @@
+import type { Tuning } from './tuning'
+
 const frontAxle = 305
 const halfTrack = 103
 export const edgeDistance = frontAxle + 120
@@ -88,10 +90,12 @@ export function launch(
   pull: number,
   winding: { stored: number; active: number },
   target: number,
+  tune: Tuning,
 ) {
   const friction = 1 + variation(0.004)
-  const travel = (pull + winding.stored + windSpring(winding.active)) / friction
-  const curvature = variation(0.000024)
+  const energy = winding.stored + windSpring(winding.active)
+  const travel = (pull + energy * tune.range) / friction
+  const curvature = variation(0.000024 * tune.drift)
 
   function at(s: number): Pose {
     const turn = curvature * s
@@ -115,8 +119,10 @@ export function launch(
       break
     }
   }
-  const duration = 3400 * Math.sqrt(travel / 2300)
-  const drive = 0.1
+  const load = Math.sqrt((pull + energy) / (2300 * friction))
+  const powered = 340 * load * tune.spool
+  const duration = powered + 3060 * load * tune.coast
+  const drive = powered / duration
   const peak = 1 / (drive / 2 + (1 - drive) / 3)
 
   return (elapsed: number) => {
@@ -133,7 +139,7 @@ export function launch(
     const done = t === 1 || braking === 1
     return {
       car: at(Math.min(distance, exit) + 120 * braking * (2 - braking)),
-      speed: done ? 0 : (velocity * duration * (1 - braking)) / 3000,
+      speed: done ? 0 : (velocity * peak * travel * (1 - braking)) / (duration * 2.15),
       failure: distance >= exit ? failure : null,
       done,
     }
