@@ -14,7 +14,7 @@
         <img class="pencil" src="/pencil.svg" alt="" />
         <div class="cup"><div class="coffee"></div></div>
         <div class="memo">
-          车头过线<br />越近越好！<svg viewBox="0 0 120 15">
+          车尾过线<br />越近越好！<svg viewBox="0 0 120 15">
             <path
               d="M3 10Q46 1 116 5Q44 7 30 13"
               fill="none"
@@ -78,16 +78,17 @@
         </svg>
         向下拉，松手出发
       </div>
-      <section id="result" hidden aria-live="polite">
-        <div id="score"></div>
+      <section id="result" hidden>
+        <div id="score"><span id="status"></span> <b id="distance"></b><span id="unit"> mm</span></div>
         <button id="retry">再来一次</button>
       </section>
     </main>
     <dialog aria-labelledby="rules">
       <h2 id="rules">怎么玩？</h2>
-      <p>按住小车往下拉，松手出发。拉得越远，车跑得越远。</p>
-      <p>停车时，<strong>车头要越过红线</strong>，越近越好。刚好压线也算失败。</p>
-      <p class="keys">也可以按住空格蓄力，松开发射。按 Esc 取消。</p>
+      <p>向下拉车，松手出发。拉得越远，跑得越远。向左拉，车头朝右，反之朝左。</p>
+      <p>停车时，<strong>车尾要完全越过红线</strong>，越近越好。压线或车轮冲出虚线都算失败。</p>
+      <p>每局起点和朝向都会变。发条松紧和桌面摩擦也会略微影响距离和方向。</p>
+      <p class="keys">按住空格蓄力，用 ← → 调整车头，松开发射。按 Esc 取消。</p>
       <form method="dialog"><button>知道了</button></form>
     </dialog>
     <script type="module" src="/src/main.ts"></script>

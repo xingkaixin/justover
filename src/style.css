@@ -26,11 +26,17 @@ main {
 #desk {
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(ellipse at 42% 36%, #fff2d960, #ffdfa82b 50%, #79370621 110%),
-    url('/maple.webp') center center / max(100vw, 134dvh) auto;
   pointer-events: none;
   font-size: var(--prop);
+}
+#desk::before {
+  content: "";
+  position: absolute;
+  inset: -40% 0 0;
+  z-index: -2;
+  background:
+    radial-gradient(ellipse at 42% 54%, #fff2d960, #ffdfa82b 50%, #79370621 110%),
+    url('/maple.webp') center bottom / max(100vw, 134dvh) auto;
 }
 #desk > * { position: absolute }
 .pad {
@@ -186,8 +192,14 @@ nav svg { width:25px; fill:none; stroke:currentColor; stroke-width:2.4; stroke-l
   pointer-events:none;
 }
 .hint svg { display:block; height:5.5dvh; margin:0 auto 1.2dvh }
-#result { bottom:max(6%, env(safe-area-inset-bottom)); font-weight:800; font-size:clamp(19px,3dvh,32px) }
-#result b { font-size:1.35em; font-variant-numeric:tabular-nums }
+#result { top:var(--top); font-weight:800; font-size:clamp(20px,3.3dvh,36px); width:100%; pointer-events:none }
+#result b { font-size:1.55em; font-variant-numeric:tabular-nums }
+#score { color:#22334c; text-shadow:0 1px 1px #fff5 }
+#score.crossed { color:#086349 }
+#score.out { color:#a1281b }
+main:has(#result:not([hidden])) h1 { visibility:hidden }
+#retry { position:absolute; top:75dvh; left:50%; translate:-50% 0 }
+#retry[hidden] { display:none }
 #retry, dialog button {
   margin:1.6dvh auto 0;
   background:#22334c;
@@ -230,6 +242,7 @@ dialog::backdrop { background:#39220b63 }
 }
 @media (max-width: 600px) and (orientation:portrait) {
   h1 { top:max(50px,6.4dvh); width:min(57vw,27dvh) }
+  #score { margin-top:max(50px,6.4dvh); font-size:min(6vw, 3dvh) }
   .pad { width:min(42em, 22dvh); right:88%; left:auto; top:32% }
   .pencil { width:min(4em, 2dvh); left:6em; top:55%; transform:rotate(14deg) }
   .memo { font-size:min(4.3em, 2.2dvh); right:-.4em; top:76%; padding-left:.62em; width:6em; height:5.45em }
@@ -245,7 +258,7 @@ dialog::backdrop { background:#39220b63 }
   .cup { top:21% }
   .pad { top:25% }
   .hint { font-size:14px }
-  #result:not([hidden]) { display:flex; align-items:center; gap:22px; bottom:5% }
+  #result { font-size:18px }
   #retry { font-size:16px; margin:0; padding:0 22px }
   dialog { padding:16px 24px; font-size:14px }
   dialog p { margin:8px 0 }
