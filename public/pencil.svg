@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="34" height="407" viewBox="0 0 34 407">
+  <defs>
+    <linearGradient id="metal">
+      <stop stop-color="#62636b"/><stop offset=".14" stop-color="#b2bcc2"/><stop offset=".34" stop-color="#fff"/><stop offset=".54" stop-color="#ccd6d8"/><stop offset=".86" stop-color="#787977"/><stop offset="1" stop-color="#b9a09a"/>
+    </linearGradient>
+    <linearGradient id="wood">
+      <stop stop-color="#bd8250"/><stop offset=".35" stop-color="#ffe3a9"/><stop offset=".65" stop-color="#efc490"/><stop offset="1" stop-color="#b17445"/>
+    </linearGradient>
+    <linearGradient id="rubber">
+      <stop stop-color="#d55554"/><stop offset=".26" stop-color="#ffaaa2"/><stop offset="1" stop-color="#bc484a"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="1" width="30" height="34" fill="url(#rubber)" rx="6"/>
+  <path fill="url(#wood)" d="M2 340H32V358L18 405H16L2 358Z"/>
+  <path fill="#303341" d="M12.5 393Q17 391 21.5 393L18 405Q17 407 16 405Z"/>
+  <path fill="#ffb400" d="M2 34H32V358Q28 350 24 358Q17 347 10 358Q6 350 2 358Z"/>
+  <path fill="#ffdd4a" d="M2 34H10V358Q6 350 2 358Z"/>
+  <path fill="#d87a07" d="M24 34H32V358Q28 350 24 358Z"/>
+  <path fill="url(#metal)" d="M1 23H33V59H1Z"/>
+  <path stroke="#443728" opacity=".54" stroke-width="2" d="M1 27H33M1 31H33M1 51H33M1 55H33"/>
+  <path stroke="#fff" opacity=".5" d="M10 60V353"/>
+  <text x="100" y="-14" transform="rotate(90)" font-family="Arial,sans-serif" font-weight="bold" font-size="10" fill="#8e510f">2B</text>
+</svg>

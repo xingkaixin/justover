@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 104">
+  <defs>
+    <path id="just" d="M51 18H82V53Q82 76 58 76Q34 76 34 54V49H52V55Q52 61 58 61Q63 61 63 55V33H51Z
+    M88 18H107V54Q107 61 113 61Q119 61 119 54V18H138V54Q138 76 113 76Q88 76 88 54Z
+    M190 36H172Q172 30 166 30Q161 30 161 34Q161 37 173 40Q191 44 191 57Q191 76 166 76Q142 76 142 56H161Q161 63 167 63Q173 63 173 59Q173 55 161 53Q143 49 143 35Q143 17 167 17Q190 17 190 36Z
+    M193 18H239V34H225V75H206V34H193Z"/>
+    <path id="over" fill-rule="evenodd" d="M273 17Q300 17 300 46Q300 76 273 76Q246 76 246 46Q246 17 273 17ZM273 32Q265 32 265 46Q265 61 273 61Q281 61 281 46Q281 32 273 32Z
+    M298 18H318L325 55L333 18H352L336 75H314Z
+    M354 18H395V32H372V39H392V52H372V60H395V75H354Z
+    M400 18H426Q448 18 448 37Q448 48 438 52L450 75H429L420 56H418V75H400Z M418 32V44H423Q430 44 430 38Q430 32 423 32Z"/>
+    <g id="words" transform="translate(8 2) scale(.925 1) skewX(-13)">
+      <use href="#just"/><use href="#over"/>
+    </g>
+  </defs>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <use href="#words" stroke="#fffbeb" stroke-width="21" y="7"/>
+    <use href="#words" stroke="#fffbeb" stroke-width="21"/>
+    <use href="#words" stroke="#17243a" stroke-width="13" y="7"/>
+    <use href="#words" stroke="#17243a" stroke-width="13"/>
+    <use href="#words" fill="#17243a"/>
+    <g transform="translate(8 2) scale(.925 1) skewX(-13)">
+      <use href="#just" fill="#fffdf5"/><use href="#over" fill="#ffcd37"/>
+    </g>
+  </g>
+</svg>

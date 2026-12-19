@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Just Over · 再走一点</title>
+    <link rel="icon" href="/car.svg" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <main>
+      <div id="desk" aria-hidden="true">
+        <img class="pad" src="/notebook.svg" alt="" />
+        <img class="pencil" src="/pencil.svg" alt="" />
+        <div class="cup"><div class="coffee"></div></div>
+        <div class="memo">
+          车头过线<br />越近越好！<svg viewBox="0 0 120 15">
+            <path
+              d="M3 10Q46 1 116 5Q44 7 30 13"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="3"
+              stroke-linecap="round"
+            />
+          </svg>
+        </div>
+        <div class="clip blue"></div>
+        <div class="clip coral"></div>
+        <div class="clip green"></div>
+      </div>
+      <canvas aria-label="回力车赛道，向下拉车，松手发射"></canvas>
+      <header>
+        <div class="best" aria-label="最佳成绩">
+          <svg
+            viewBox="0 0 32 32"
+            width="28"
+            fill="#ffc634"
+            stroke="#67411b"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+          >
+            <path d="M9 6H2Q2 17 12 17M23 6H30Q30 17 20 17M14 18L13 24L9 26V28H23V26L19 24L18 18" />
+            <path d="M7 3H25Q25 20 16 20T7 3Z" />
+            <path
+              d="m16 6 1.6 3 3.4.6-2.5 2.4.6 3.4-3.1-1.6-3.1 1.6.6-3.4L11 9.6l3.4-.6Z"
+              stroke="none"
+              fill="#fff7cc"
+            />
+          </svg>
+          <span>最佳</span><b id="best">—</b><span class="unit">mm</span>
+        </div>
+        <h1><img src="/logo.svg" alt="Just Over" /></h1>
+        <nav>
+          <button id="sound" aria-label="音效" aria-pressed="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M3 9H7L12 5V19L7 15H3Z" fill="currentColor" />
+              <path class="on" d="M16 8Q20 12 16 16M19 5Q26 12 19 19" />
+              <path class="off" d="M16 10L21 15M21 10L16 15" />
+            </svg>
+          </button>
+          <button id="help" aria-label="玩法说明">
+            <svg viewBox="0 0 24 24">
+              <path d="M7.7 8A4.35 4.25 0 1 1 14 12Q12 13 12 15M12 19V19.2" />
+            </svg>
+          </button>
+        </nav>
+      </header>
+      <div class="hint">
+        <svg
+          viewBox="0 0 30 52"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="3.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M15 3V7M15 16V22M15 31V48L4 37M15 48L26 37" />
+        </svg>
+        向下拉，松手出发
+      </div>
+      <section id="result" hidden aria-live="polite">
+        <div id="score"></div>
+        <button id="retry">再来一次</button>
+      </section>
+    </main>
+    <dialog aria-labelledby="rules">
+      <h2 id="rules">怎么玩？</h2>
+      <p>按住小车往下拉，松手出发。拉得越远，车跑得越远。</p>
+      <p>停车时，<strong>车头要越过红线</strong>，越近越好。刚好压线也算失败。</p>
+      <p class="keys">也可以按住空格蓄力，松开发射。按 Esc 取消。</p>
+      <form method="dialog"><button>知道了</button></form>
+    </dialog>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

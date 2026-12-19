@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="340" height="374" viewBox="0 0 340 374">
+  <defs>
+    <pattern id="grid" width="17" height="17" patternUnits="userSpaceOnUse">
+      <path d="M0 17V0H17" stroke="#96b3cf" stroke-width=".95" fill="none"/>
+    </pattern>
+    <linearGradient id="paper" x2=".8" y2="1">
+      <stop stop-color="#fffef7"/><stop offset=".9" stop-color="#fffbed"/><stop offset="1" stop-color="#ede5d2"/>
+    </linearGradient>
+    <linearGradient id="wire">
+      <stop stop-color="#34313b"/><stop offset=".36" stop-color="#eee"/><stop offset=".6" stop-color="#aaa"/><stop offset="1" stop-color="#383746"/>
+    </linearGradient>
+    <pattern id="spiral" width="24" height="54" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="37" r="5" fill="#544636"/>
+      <rect x="11" y="6" width="5" height="34" rx="3" fill="#372416" opacity=".34"/>
+      <rect x="9" y="3" width="6" height="35" rx="3" fill="url(#wire)"/>
+    </pattern>
+  </defs>
+  <rect x="1" y="22" width="338" height="350" fill="#214e85" rx="10"/>
+  <rect y="21" width="333" height="345" fill="#cec5ad" rx="8"/>
+  <rect y="17" width="332" height="344" fill="#ede8d5" rx="8"/>
+  <rect y="14" width="331" height="344" fill="url(#paper)" rx="8"/>
+  <path fill="url(#grid)" d="M1 51H331V350Q331 358 323 358H0Z"/>
+  <path fill="url(#spiral)" d="M0 0H319V52H0Z"/>
+  <g stroke="#3b5c91" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none" transform="rotate(8 210 180)">
+    <path d="M124 193Q155 185 165 177L188 153Q203 145 241 151L267 175Q291 178 296 191L295 206L277 207M239 208L193 209M152 210L123 209Z"/>
+    <path d="M178 178L194 158L212 157L210 178ZM218 158L237 159L255 177L218 178ZM132 195L145 192M281 188L293 189M219 185L229 185"/>
+    <path d="M153 206C154 179 192 183 191 206S154 235 153 206ZM239 205C237 183 277 181 277 204S242 232 239 205ZM166 206C166 197 181 196 180 205S167 217 166 206ZM251 205C251 196 265 196 265 204S252 215 251 205Z"/>
+    <path d="M149 177L86 178M121 188L60 190M107 202H81M124 225L199 224M224 225L291 222M163 232L256 231M277 158L282 145M285 164L299 157M157 145L152 129L135 129L147 119L143 104L156 113L169 102L164 118L177 126L161 128Z"/>
+    <path d="M208 94Q191 85 188 108T207 122L210 110L201 111M227 98Q216 98 215 112T226 125Q234 123 236 110T227 98ZM248 113L255 89M245 123L244 125M184 135L253 130"/>
+  </g>
+  <path d="M88 269Q128 242 163 272C194 301 138 314 147 278S218 277 236 301" stroke="#3b5c91" stroke-width="2.5" stroke-dasharray="7 8" fill="none"/>
+  <path d="M224 299L238 303L235 290" stroke="#3b5c91" stroke-width="3" fill="none"/>
+</svg>
