@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f3cb96"/>
+      <stop offset="0.55" stop-color="#e5ae70"/>
+      <stop offset="1" stop-color="#cc8d4e"/>
+    </linearGradient>
+    <linearGradient id="lane" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff8e8" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#fff8e8" stop-opacity="0.06"/>
+    </linearGradient>
+    <linearGradient id="paint" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#8b1d14"/>
+      <stop offset="0.12" stop-color="#ff624d"/>
+      <stop offset="0.48" stop-color="#f82f1b"/>
+      <stop offset="0.88" stop-color="#ff4833"/>
+      <stop offset="1" stop-color="#751710"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#101c29"/>
+      <stop offset="0.48" stop-color="#4e6b82"/>
+      <stop offset="0.55" stop-color="#263c53"/>
+      <stop offset="1" stop-color="#101c31"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="224" fill="url(#bg)"/>
+  <rect x="212" y="0" width="600" height="1024" fill="url(#lane)"/>
+  <line x1="212" y1="70" x2="212" y2="960" stroke="#fffbed" stroke-width="14" stroke-dasharray="62 46" stroke-linecap="round" opacity="0.85"/>
+  <line x1="812" y1="70" x2="812" y2="960" stroke="#fffbed" stroke-width="14" stroke-dasharray="62 46" stroke-linecap="round" opacity="0.85"/>
+  <rect x="130" y="758" width="764" height="16" rx="8" fill="#d62d1f"/>
+  <circle cx="130" cy="766" r="22" fill="#d62d1f"/>
+  <circle cx="894" cy="766" r="22" fill="#d62d1f"/>
+  <g transform="translate(314 140) scale(2.2)">
+    <ellipse cx="98" cy="176" rx="82" ry="156" fill="#48210a" opacity="0.28"/>
+    <path fill="#271b1a" d="M16 44 Q8 44 8 53 L8 93 Q9 101 19 101ZM18 209 Q8 208 8 218 L8 259 Q8 269 18 269Z"/>
+    <path fill="#271b1a" d="M164 44 Q172 44 172 53 L172 93 Q171 101 161 101ZM162 209 Q172 208 172 218 L172 259 Q172 269 162 269Z"/>
+    <path d="M14 65 Q15 21 30 12 Q43 1 90 1 T150 12 Q165 21 166 65 L162 94 Q154 153 162 204 Q171 251 161 286 Q159 302 140 305 Q90 311 40 305 Q21 302 19 286 Q9 251 18 204 Q26 153 18 94Z" fill="url(#paint)" stroke="#7a1f16" stroke-width="2.5"/>
+    <path d="M74 3H86V306H74ZM94 3H106V306H94Z" fill="#fffbe7"/>
+    <path d="M32 97Q36 78 90 78T148 97L132 140Q90 127 48 140Z" fill="url(#glass)" stroke="#38191b" stroke-width="4"/>
+    <rect x="45" y="134" width="90" height="73" rx="14" fill="url(#paint)"/>
+    <path fill="#fff4df" d="M74 134H86V207H74ZM94 134H106V207H94Z"/>
+    <circle cx="90" cy="170" r="32" fill="#fffbe8" stroke="#de3121" stroke-width="3"/>
+    <path fill="url(#glass)" stroke="#501712" stroke-width="4" d="M47 211Q90 217 133 211L147 248Q90 263 33 248Z"/>
+    <rect x="26" y="259" width="128" height="13" rx="5" fill="url(#paint)" stroke="#b32a1d" stroke-width="2"/>
+    <text x="90" y="188" text-anchor="middle" font-family="Arial, sans-serif" font-style="italic" font-weight="900" font-size="52" fill="#18263a">7</text>
+  </g>
+</svg>

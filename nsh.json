@@ -1,0 +1,40 @@
+{
+  "name": "Just Over",
+  "localizedNames": {
+    "zh-Hans": "再走一点"
+  },
+  "id": "dev.justover.app",
+  "version": "1.0.0",
+  "build": 1,
+  "entry": "app/App.tsx",
+  "icon": {
+    "macos": "app/icon.svg",
+    "ios": "app/icon-ios.svg",
+    "android": "app/icon-ios.svg"
+  },
+  "appearance": "light",
+  "statusBar": {
+    "foreground": "dark"
+  },
+  "ios": {
+    "launchScreen": {
+      "background": "#ecba81"
+    }
+  },
+  "android": {
+    "targetSdk": 35,
+    "launchScreen": {
+      "background": "#ecba81"
+    }
+  },
+  "window": {
+    "title": "Just Over · 再走一点",
+    "defaultSize": { "width": 1080, "height": 780 },
+    "minSize": { "width": 520, "height": 540 },
+    "defaultPosition": "center",
+    "titleBar": { "style": "hidden", "height": 38 }
+  },
+  "application": {
+    "quitMode": "lastWindowClosed"
+  }
+}
