@@ -1,2 +1,56 @@
 [tools]
+nsh = "0.12.0"
 pnpm = "12.30.1"
+
+[tasks."package:macos"]
+description = "Package macOS .app bundle (.nsh/out/macos)"
+run = '''
+nsh package --target macos --sign "${MACOS_SIGN:--}" -o .nsh/out/macos "$@"
+'''
+
+[tasks."package:ios-sim"]
+description = "Package iOS Simulator .app bundle (.nsh/out/ios-sim)"
+run = '''
+nsh package --target ios-simulator -o .nsh/out/ios-sim "$@"
+'''
+
+[tasks."package:ios"]
+description = "Package signed iOS .ipa for device (.nsh/out/ios-device)"
+run = '''
+SIGN="${IOS_SIGN:-$(security find-identity -v -p codesigning | sed -n 's/.*"\(Apple Development: [^"]*\)".*/\1/p' | head -n 1)}"
+PROFILE="${IOS_PROFILE:-$(python3 -c '
+import datetime, glob, os, plistlib, subprocess
+now = datetime.datetime.now(datetime.timezone.utc)
+best = None
+for d in ("~/Library/Developer/Xcode/UserData/Provisioning Profiles", "~/Library/MobileDevice/Provisioning Profiles"):
+    for f in glob.glob(os.path.join(os.path.expanduser(d), "*.mobileprovision")):
+        try:
+            p = plistlib.loads(subprocess.check_output(["security", "cms", "-D", "-i", f], stderr=subprocess.DEVNULL))
+            exp = p.get("ExpirationDate")
+            if exp and exp.tzinfo is None:
+                exp = exp.replace(tzinfo=datetime.timezone.utc)
+            app_id = p.get("Entitlements", {}).get("application-identifier", "")
+            if exp and exp > now and p.get("ProvisionedDevices") and app_id.endswith(".*"):
+                if best is None or exp > best[0]:
+                    best = (exp, f)
+        except Exception:
+            pass
+if best:
+    print(best[1])
+')}"
+test -n "$SIGN" || { echo "未找到 Apple Development 证书，请通过 IOS_SIGN 指定" >&2; exit 1; }
+test -n "$PROFILE" || { echo "未找到有效的通配符描述文件，请通过 IOS_PROFILE 指定" >&2; exit 1; }
+nsh package --target ios --sign "$SIGN" --profile "$PROFILE" -o .nsh/out/ios-device "$@"
+'''
+
+[tasks."package:android"]
+description = "Package Android .apk (.nsh/out/android)"
+run = '''
+export JAVA_HOME="${JAVA_HOME:-$(/usr/libexec/java_home)}"
+export ANDROID_HOME="${ANDROID_HOME:-$HOME/Library/Android/sdk}"
+nsh package --target android --abi "${ANDROID_ABI:-arm64-v8a}" -o .nsh/out/android "$@"
+'''
+
+[tasks."package:all"]
+description = "Package macOS, iOS, and Android apps"
+depends = ["package:macos", "package:ios", "package:android"]
