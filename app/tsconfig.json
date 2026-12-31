@@ -1,4 +1,0 @@
-{
-  "extends": "./.nsh/tsconfig.json",
-  "include": ["./**/*.ts", "./**/*.tsx", "../src/game.ts", "../src/tuning.ts"]
-}
