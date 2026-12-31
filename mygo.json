@@ -1,0 +1,26 @@
+{
+  "name": "Just Over",
+  "slug": "just-over",
+  "identifier": "dev.justover.app",
+  "version": "1.0.0",
+  "main": "./app",
+  "out": "build",
+  "icon": "app/icon.png",
+  "macos": {
+    "icon": "app/icon.icns",
+    "minimumSystemVersion": "13.0"
+  },
+  "ios": {
+    "minimumSystemVersion": "17.0",
+    "distribution": "development",
+    "launchScreen": {
+      "background": "#ecba81"
+    }
+  },
+  "android": {
+    "minSdk": 26,
+    "splash": "#ecba81",
+    "hideSplashIcon": true,
+    "disableNavigationBarContrast": true
+  }
+}
